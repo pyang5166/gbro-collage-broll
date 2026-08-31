@@ -1,7 +1,7 @@
 ---
 name: gbro-collage-broll
 description: 将约 5 秒口播文稿、观点句或抽象概念做成高级 editorial halftone paper-collage / 半调纸拼贴 B-roll。用户说“collage b-roll”“纸拼贴 b-roll”“半调拼贴”“拼贴风格配画面”“用这段文稿做拼贴动画”“gbro-collage-broll”，或希望把一句文稿转成拼贴视觉隐喻时，必须使用此 skill。强制采用三阶段审批：先只提视觉隐喻，用户确认后才生成彩色拼贴静帧，静帧再次确认后才默认调用 Gemini Omni Flash 生成首尾帧组装动画。默认视频模型固定为 gemini-omni-flash-preview，不再默认使用 Veo；只有用户明确指定其他模型时才切换。
-compatibility: 在 Codex 环境运行（Gate 2 依赖内置 image_gen）。视频生成脚本已随本 skill 自带（scripts/generate_video.py），另需 Python >= 3.10、google-genai >= 2.10.0、已配置的 GEMINI_API_KEY，以及 ffmpeg / ffprobe。首次使用先按「首次使用：环境自检」完成配置。
+compatibility: 在 Codex 环境运行（Gate 2 依赖内置 image_gen）。默认视频链路需要 Python >= 3.10、google-genai >= 2.10.0、GEMINI_API_KEY 以及 ffmpeg / ffprobe；可选 Atlas Cloud 链路使用 scripts/generate_video_atlas.py 和 ATLASCLOUD_API_KEY。首次使用先按「首次使用：环境自检」完成配置。
 ---
 
 # gbro Collage B-roll
@@ -90,6 +90,21 @@ gemini-omni-flash-preview
 ```
 
 只有用户明确指定其他视频模型时，才覆盖这个默认值。不要自动调用 Veo，也不要把模型选择再抛给用户。
+
+### 可选 Atlas Cloud 后端
+
+用户明确要求使用 Atlas Cloud 时，保留同样的 Gate 1 / Gate 2 审批，Gate 3 改用：
+
+```bash
+python <本skill目录>/scripts/generate_video_atlas.py \
+  "<omni-prompt>" \
+  --image <item>/frames/last-frame-original.png \
+  --aspect-ratio 9:16 \
+  --duration 5 \
+  --output <item>/omni/run-v01/final-5s.mp4
+```
+
+该链路默认模型为 `google/gemini-omni-flash/image-to-video`，需要 `ATLASCLOUD_API_KEY`。它不会改变 Google 默认能力，也不会在失败或超时后自动创建第二个计费任务；只允许对首次返回的 prediction 做有界 GET 轮询。
 
 ## 成功标准
 
