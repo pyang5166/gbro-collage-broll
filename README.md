@@ -9,7 +9,7 @@
 
 把一句约 5 秒的口播文稿，压成一个 sharp visual idea，再生成高级编辑风**半调纸拼贴（halftone paper-collage）组装动画** B-roll。
 
-Turn a ~5s voiceover line into a premium editorial paper-collage assemble-from-empty B-roll clip, powered by Gemini Omni Flash first/last-frame video generation.
+Turn a ~5s voiceover line into a premium editorial paper-collage assemble-from-empty B-roll clip, powered by Gemini Omni Flash first/last-frame video generation. Google remains the default provider; Atlas Cloud is available as an optional image-to-video backend.
 
 ## 效果
 
@@ -35,11 +35,25 @@ Turn a ~5s voiceover line into a premium editorial paper-collage assemble-from-e
 |------|------|
 | Codex 环境 | Gate 2 静帧生成依赖内置 `image_gen` 工具 |
 | `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey) 创建，视频生成按量计费 |
+| `ATLASCLOUD_API_KEY` | 可选；使用 Atlas Cloud 视频后端时，从 [Atlas Cloud 控制台](https://www.atlascloud.ai/console/api-keys) 创建 |
 | Python >= 3.10 | 用于视频生成脚本 |
 | `google-genai >= 2.10.0` | skill 会引导创建共享 venv `~/hyperframes-projects/.omni-venv/` |
 | ffmpeg / ffprobe | 首尾帧处理、去音轨、contact sheet |
 
-视频生成脚本（`scripts/generate_video.py` + `scripts/upload_file.py`）已随 skill 自带，无需额外安装其他 skill。
+视频生成脚本已随 skill 自带。默认 Google 链路使用 `scripts/generate_video.py`；可选 Atlas Cloud 链路使用无额外 Python 依赖的 `scripts/generate_video_atlas.py`。
+
+Atlas Cloud 示例（静帧必须先通过 Gate 2）：
+
+```bash
+python scripts/generate_video_atlas.py \
+  "Assemble the paper pieces from an empty color field" \
+  --image ./frames/last-frame.png \
+  --aspect-ratio 9:16 \
+  --duration 5 \
+  --output ./media/output-atlas.mp4
+```
+
+Atlas 脚本只提交一次计费生成请求，随后仅轮询该 prediction；失败或超时不会自动重提。
 
 ## 安装
 
@@ -71,6 +85,7 @@ gbro-collage-broll/
 └── scripts/
     ├── check_setup.sh              # 首次使用环境自检
     ├── generate_video.py           # Gemini Omni Flash 批量视频生成
+    ├── generate_video_atlas.py     # 可选 Atlas Cloud 单任务视频生成
     ├── upload_file.py              # Files API 上传辅助
     └── generate_veo_first_last.py  # 旧 Veo 链路（仅兼容保留，默认不用）
 ```
@@ -85,3 +100,6 @@ gbro-collage-broll/
 
 **能换视频模型吗？**
 默认固定 `gemini-omni-flash-preview`，明确指定其他模型时才切换。
+
+**能使用 Atlas Cloud 吗？**
+可以。用户明确选择 Atlas Cloud 时，设置 `ATLASCLOUD_API_KEY` 并运行 `scripts/generate_video_atlas.py`。默认 Google 链路不变。
